@@ -28,7 +28,7 @@ export interface Contrato {
   empresa: string | null;
   obrigacao: string;
   vencimento: string | null;
-  vlBase: number;
+  vlBase: number | null;
   valor: number;
   valorEstimado: boolean;
   statusRaw: string;

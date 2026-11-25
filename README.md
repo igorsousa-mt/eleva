@@ -49,8 +49,9 @@ npm run dev
 ## Login
 
 - **Master** (`MASTER_LOGIN`/`MASTER_PASSWORD`): vê tudo, a aba *Em andamento* e a tela **Acessos**.
-- **Supervisoras**: ficam na aba **ELEVA Usuarios** da planilha *Acessos Painel* (senha em bcrypt). Cada uma vê só os contratos em que a coluna E (SUPERVISOR) tem o seu nome — o filtro é feito no servidor.
+- **Supervisoras**: ficam na aba **ELEVA Usuarios** da planilha *Acessos Painel* (senha em bcrypt; inicial 123456 com troca obrigatória no 1º acesso). Cada uma vê só os contratos em que a coluna E (SUPERVISOR) tem o seu nome — o filtro é feito no servidor.
   - Logins: `patricia.caula`, `patricia.maia`, `antonia`.
-  - O master define uma senha provisória em **Acessos**; no primeiro login ela cria a própria senha.
+  - Senha inicial **123456**; no primeiro login ela é obrigada a criar a própria. O master pode voltar a senha para 123456 em **Acessos**.
+  - Supervisoras não veem o valor da 1ª parcela (VL BASE), só a comissão — removido no servidor.
   - Para incluir outra supervisora, adicione uma linha na aba (Login, Nome, SUPERVISOR, nome como na coluna E, vazio, SIM, SIM).
 - Sessão em JWT (cookie httpOnly, 7 dias). O segredo é derivado da senha master + chave da service account.

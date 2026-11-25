@@ -2,8 +2,7 @@ import Link from "next/link";
 import { exigirSessao } from "@/lib/auth";
 import { listarUsuarios } from "@/lib/usuarios";
 import { credencial } from "@/lib/google";
-import { alternarAtivo } from "../acoes";
-import SenhaForm from "./senha-form";
+import { alternarAtivo, resetarSenha } from "../acoes";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +20,10 @@ export default async function Acessos() {
     <main className="acessos">
       <Link href="/" className="voltar">← Voltar aos pagamentos</Link>
       <h1>Acessos</h1>
-      <p className="sub">Cada supervisora vê só os contratos dos seus vendedores. Para incluir alguém, adicione uma linha na aba “ELEVA Usuarios” da planilha Acessos Painel (login, nome, SUPERVISOR e o nome do supervisor como aparece na coluna E).</p>
+      <p className="sub">Cada supervisora vê só os contratos dos seus vendedores. Para incluir alguém, adicione uma linha na aba “ELEVA Usuarios” da planilha Acessos Painel (login, nome, SUPERVISOR e o nome do supervisor como aparece na coluna E) e use “Voltar senha para 123456”: no primeiro acesso ela é obrigada a trocar.</p>
       {erro ? <p className="erro">{erro}</p> : null}
       <div className="tabela">
-        <div className="tr th acc"><span>Usuária</span><span>Supervisor na planilha</span><span>Situação</span><span>Senha provisória</span></div>
+        <div className="tr th acc"><span>Usuária</span><span>Supervisor na planilha</span><span>Situação</span><span>Senha</span></div>
         {usuarios.map((u) => (
           <div className="tr acc" key={u.login}>
             <span className="cli"><b>{u.nome}</b><small>login: {u.login}</small></span>
@@ -39,7 +38,11 @@ export default async function Acessos() {
                 <button className="link">{u.ativo ? "Desativar" : "Ativar"}</button>
               </form>
             </span>
-            <SenhaForm login={u.login} />
+            <form action={resetarSenha} className="senhaform">
+              <input type="hidden" name="login" value={u.login} />
+              <button>Voltar senha para 123456</button>
+              <small>{u.trocar ? "Vai trocar no próximo acesso." : "Ela troca no próximo acesso."}</small>
+            </form>
           </div>
         ))}
       </div>

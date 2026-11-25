@@ -11,7 +11,10 @@ export default async function Page() {
   const dados = await carregarDados();
   if (sessao.perfil !== "MASTER") {
     // Supervisora: só os contratos dos seus vendedores, filtrados no servidor.
-    dados.contratos = dados.contratos.filter((c) => norm(c.supervisor) === norm(sessao.supervisor));
+    // e sem o valor da 1ª parcela (o que a empresa recebe): só a comissão do vendedor sai do servidor.
+    dados.contratos = dados.contratos
+      .filter((c) => norm(c.supervisor) === norm(sessao.supervisor))
+      .map((c) => ({ ...c, vlBase: null, statusRaw: "", beneficiarios: c.beneficiarios.map((b) => ({ ...b, vlBase: null })) }));
     dados.orcamentos = [];
     dados.rascunhos = 0;
   }

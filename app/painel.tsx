@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import type { Contrato, Dados, Orcamento, Status } from "@/lib/eleva";
 import { PRACAS } from "@/lib/eleva";
 import { sair } from "./acoes";
+import LogoAmels from "./logo";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const dt = (iso: string | null, opts: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }) =>
@@ -64,12 +65,10 @@ export default function Painel({ dados, sessao }: { dados: Dados; sessao: { nome
     <div className="shell">
       <header className="top">
         <div className="brand">
-          <span className="mark" aria-hidden>
-            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 18 L10 11 L14 14 L20 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/><path d="M15 6 H20 V11" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </span>
+          <LogoAmels size={36} />
           <div>
             <strong>ELEVA</strong>
-            <span>Pagamentos aos vendedores</span>
+            <span>Amels · pagamentos aos vendedores</span>
           </div>
         </div>
         <nav className="tabs" role="tablist">
@@ -88,14 +87,14 @@ export default function Painel({ dados, sessao }: { dados: Dados; sessao: { nome
           <form action={sair}><button>Sair</button></form>
         </div>
       </header>
-      <main>{aba === "pagamentos" ? <Pagamentos dados={dados} q={q} set={set} clear={clear} /> : <Andamento dados={dados} q={q} set={set} clear={clear} />}</main>
+      <main>{aba === "pagamentos" ? <Pagamentos dados={dados} q={q} set={set} clear={clear} master={master} /> : <Andamento dados={dados} q={q} set={set} clear={clear} />}</main>
     </div>
   );
 }
 
-type UrlProps = { dados: Dados; q: URLSearchParams; set: (k: string, v: string[] | string | null) => void; clear: (keep?: string[], extra?: Record<string, string>) => void };
+type UrlProps = { master?: boolean; dados: Dados; q: URLSearchParams; set: (k: string, v: string[] | string | null) => void; clear: (keep?: string[], extra?: Record<string, string>) => void };
 
-function Pagamentos({ dados, q, set, clear }: UrlProps) {
+function Pagamentos({ dados, q, set, clear, master }: UrlProps) {
   const pracas = q.getAll("praca");
   const status = q.getAll("status") as Status[];
   const sup = q.get("sup") ?? "";
@@ -151,8 +150,8 @@ function Pagamentos({ dados, q, set, clear }: UrlProps) {
 
   return (
     <>
-      <section className="kpis">
-        {ORDEM.map((s) => (
+      <section className={`kpis${master ? "" : " k2"}`}>
+        {ORDEM.filter((s) => master || qtd(s) > 0 || s === "programado" || s === "pago").map((s) => (
           <button key={s} className={`kpi k-${s}`} aria-pressed={status.includes(s)} onClick={() => set("status", toggle(status, s))}>
             <span className="kl"><i className={`dot d-${s}`} />{STATUS[s].rotulo}</span>
             <strong>{brl(tot(s))}</strong>
@@ -206,9 +205,9 @@ function Pagamentos({ dados, q, set, clear }: UrlProps) {
                 </div>
                 <strong>{brl(soma)}</strong>
               </div>
-              <div className="tabela" role="table">
+              <div className={`tabela${master ? "" : " sem-base"}`} role="table">
                 <div className="tr th" role="row">
-                  <span>Cliente</span><span>Praça</span><span>Vendedor</span><span className="num">1ª parcela</span><span className="num">Vendedor (50%)</span><span>Status</span>
+                  <span>Cliente</span><span>Praça</span><span>Vendedor</span>{master ? <span className="num">1ª parcela</span> : null}<span className="num">{master ? "Vendedor (50%)" : "Comissão"}</span><span>Status</span>
                 </div>
                 {itens.map((c) => {
                   const t = c.beneficiarios[0]; // titular = 1ª linha do contrato
@@ -222,8 +221,8 @@ function Pagamentos({ dados, q, set, clear }: UrlProps) {
                         </span>
                         <span className="pr"><b>{c.praca}</b><small>{c.filial}</small></span>
                         <span className="ve"><b>{c.vendedor}</b><small>{c.supervisor ?? "sem supervisor"}</small></span>
-                        <span className="num">{brl(c.vlBase)}</span>
-                        <span className="num val">{brl(c.valor)}{c.valorEstimado ? <small title="Estimado: 50% do VL BASE (coluna X vazia)">estimado</small> : null}</span>
+                        {master && c.vlBase != null ? <span className="num">{brl(c.vlBase)}</span> : null}
+                        <span className="num val">{brl(c.valor)}{c.valorEstimado ? <small title="Valor ainda não lançado na planilha">estimado</small> : null}</span>
                         <span><em className={`tag t-${c.status}`}>{STATUS[c.status].rotulo}</em></span>
                       </button>
                       {open ? (
@@ -232,13 +231,13 @@ function Pagamentos({ dados, q, set, clear }: UrlProps) {
                             <div><dt>Contrato (obrigação)</dt><dd>{c.obrigacao}</dd></div>
                             <div><dt>Vencimento 1ª parcela</dt><dd>{dt(c.vencimento)}</dd></div>
                             <div><dt>Data de pagamento</dt><dd>{dt(c.dataPgto)}</dd></div>
-                            <div><dt>Status na planilha</dt><dd>{c.statusRaw || "—"}</dd></div>
+                            {master ? <div><dt>Status na planilha</dt><dd>{c.statusRaw || "—"}</dd></div> : null}
                           </dl>
                           <table>
-                            <thead><tr><th>Código</th><th>Beneficiário</th><th className="num">VL base</th></tr></thead>
+                            <thead><tr><th>Código</th><th>Beneficiário</th>{master ? <th className="num">VL base</th> : null}</tr></thead>
                             <tbody>
                               {c.beneficiarios.map((b) => (
-                                <tr key={b.codigo}><td className="mono">{b.codigo}</td><td>{b.nome}</td><td className="num">{b.vlBase != null ? brl(b.vlBase) : "—"}</td></tr>
+                                <tr key={b.codigo}><td className="mono">{b.codigo}</td><td>{b.nome}</td>{master ? <td className="num">{b.vlBase != null ? brl(b.vlBase) : "—"}</td> : null}</tr>
                               ))}
                             </tbody>
                           </table>
@@ -252,9 +251,11 @@ function Pagamentos({ dados, q, set, clear }: UrlProps) {
           );
         })
       )}
-      <p className="nota">
-        Valor do vendedor = coluna X (VL PAGO) da planilha, que corresponde a 50% da 1ª parcela. Quando a coluna X ainda está vazia, mostramos 50% do VL BASE como <i>estimado</i>.
-      </p>
+      {master ? (
+        <p className="nota">
+          Valor do vendedor = coluna X (VL PAGO) da planilha, que corresponde a 50% da 1ª parcela. Quando a coluna X ainda está vazia, mostramos 50% do VL BASE como <i>estimado</i>. Supervisoras não veem a coluna da 1ª parcela, só a comissão.
+        </p>
+      ) : null}
     </>
   );
 }

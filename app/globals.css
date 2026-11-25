@@ -5,8 +5,8 @@
   --ink-2: #4a5a53;
   --ink-3: #7d8b85;
   --line: #e2e8e5;
-  --brand: #0f5c4a;
-  --brand-2: #e6f1ed;
+  --brand: #c2410c;
+  --brand-2: #fff1e6;
   --pago: #1f7a4f;
   --pago-bg: #e5f3eb;
   --prog: #1d5fa8;
@@ -182,3 +182,12 @@ button.tr[aria-expanded="true"] { background: #f5f8f7; }
   .tr.acc { grid-template-columns: 1fr; }
   .tr.acc > * { display: block !important; grid-column: 1 !important; grid-row: auto !important; text-align: left !important; }
 }
+.brand svg { flex: none; filter: drop-shadow(0 1px 1px rgba(233,83,29,.15)); }
+.tabela.sem-base .tr { grid-template-columns: minmax(0,2.4fr) minmax(0,1.2fr) minmax(0,2fr) minmax(0,1.1fr) minmax(0,1fr); }
+.acessos .senhaform button { background: var(--card); color: var(--brand); border: 1px solid var(--line); }
+@media (max-width: 860px) {
+  .tabela.sem-base .tr { grid-template-columns: minmax(0,1fr) auto; }
+  .tabela.sem-base .tr > :nth-child(4) { display: block; grid-row: 1; grid-column: 2; }
+  .tabela.sem-base .tr > :nth-child(5) { grid-row: 2; grid-column: 2; text-align: right; }
+}
+.kpis.k2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }

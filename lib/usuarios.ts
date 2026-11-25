@@ -1,6 +1,7 @@
 import "server-only";
 import bcrypt from "bcryptjs";
 import { timingSafeEqual } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
 import { sheetsGet, sheetsUpdate } from "./google";
 import type { Sessao } from "./sessao";
 
@@ -12,8 +13,11 @@ const COLS = ["Login", "Nome", "Perfil", "Supervisor", "SenhaHash", "Ativo", "Tr
 
 export interface Usuario { linha: number; login: string; nome: string; perfil: string; supervisor: string; senhaHash: string; ativo: boolean; trocar: boolean }
 
+// Só para testes locais: ELEVA_USUARIOS_ARQUIVO aponta para um JSON com as linhas da aba.
+const ARQ = process.env.ELEVA_USUARIOS_ARQUIVO;
+
 export async function listarUsuarios(): Promise<Usuario[]> {
-  const r = await sheetsGet(ACESSOS_ID, [`'${ABA}'!A1:G500`], 0);
+  const r = ARQ ? [JSON.parse(readFileSync(ARQ, "utf8")) as string[][]] : await sheetsGet(ACESSOS_ID, [`'${ABA}'!A1:G500`], 0);
   if (!r) return [];
   const [, ...linhas] = r[0];
   return linhas
@@ -31,6 +35,12 @@ export async function listarUsuarios(): Promise<Usuario[]> {
 }
 
 async function gravar(u: Usuario) {
+  const linha = [u.login, u.nome, u.perfil, u.supervisor, u.senhaHash, u.ativo ? "SIM" : "NAO", u.trocar ? "SIM" : "NAO"];
+  if (ARQ) {
+    const t = JSON.parse(readFileSync(ARQ, "utf8")) as string[][];
+    t[u.linha - 1] = linha;
+    return writeFileSync(ARQ, JSON.stringify(t));
+  }
   await sheetsUpdate(ACESSOS_ID, `'${ABA}'!A${u.linha}:G${u.linha}`, [
     [u.login, u.nome, u.perfil, u.supervisor, u.senhaHash, u.ativo ? "SIM" : "NAO", u.trocar ? "SIM" : "NAO"],
   ]);

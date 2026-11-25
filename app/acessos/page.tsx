@@ -10,7 +10,7 @@ export default async function Acessos() {
   await exigirSessao("MASTER");
   let usuarios: Awaited<ReturnType<typeof listarUsuarios>> = [];
   let erro = "";
-  if (!credencial()) erro = "Falta a variável GOOGLE_SERVICE_ACCOUNT_JSON na Vercel: sem ela não dá para ler nem gravar as senhas das supervisoras.";
+  if (!credencial() && !process.env.ELEVA_USUARIOS_ARQUIVO) erro = "Falta a variável GOOGLE_SERVICE_ACCOUNT_JSON na Vercel: sem ela não dá para ler nem gravar as senhas das supervisoras.";
   else try {
     usuarios = await listarUsuarios();
   } catch (e) {

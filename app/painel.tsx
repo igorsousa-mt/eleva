@@ -207,7 +207,7 @@ function Pagamentos({ dados, q, set, clear, master }: UrlProps) {
               </div>
               <div className={`tabela${master ? "" : " sem-base"}`} role="table">
                 <div className="tr th" role="row">
-                  <span>Cliente</span><span>Praça</span><span>Vendedor</span>{master ? <span className="num">1ª parcela</span> : null}<span className="num">{master ? "Vendedor (50%)" : "Comissão"}</span><span>Status</span>
+                  <span>Cliente</span><span>Praça</span><span>Vendedor</span><span>Pagamento</span>{master ? <span className="num">1ª parcela</span> : null}<span className="num">{master ? "Vendedor (50%)" : "Comissão"}</span><span>Status</span>
                 </div>
                 {itens.map((c) => {
                   const t = c.beneficiarios[0]; // titular = 1ª linha do contrato
@@ -221,6 +221,7 @@ function Pagamentos({ dados, q, set, clear, master }: UrlProps) {
                         </span>
                         <span className="pr"><b>{c.praca}</b><small>{c.filial}</small></span>
                         <span className="ve"><b>{c.vendedor}</b><small>{c.supervisor ?? "sem supervisor"}</small></span>
+                        <span className="pg"><b>{c.dataPgto ? dt(c.dataPgto) : "—"}</b><small>{c.status === "pago" ? "pago em" : c.status === "programado" ? "programado" : c.status === "retido" ? "retido" : "a definir"}</small></span>
                         {master && c.vlBase != null ? <span className="num">{brl(c.vlBase)}</span> : null}
                         <span className="num val">{brl(c.valor)}{c.valorEstimado ? <small title="Valor ainda não lançado na planilha">estimado</small> : null}</span>
                         <span><em className={`tag t-${c.status}`}>{STATUS[c.status].rotulo}</em></span>
@@ -277,19 +278,18 @@ function Andamento({ dados, q, set, clear }: UrlProps) {
   return (
     <>
       <div className="aviso">
-        Vendas do <b>Histórico de orçamentos</b> que ainda não apareceram na planilha de pagamento. A previsão é 50% da mensalidade (1ª parcela).
+        Vendas do <b>Histórico de orçamentos</b> que ainda não apareceram na planilha de pagamento.
         No site, por enquanto, todas aparecem com supervisora Lívia e promotor Leonardo (fase de testes); o vendedor e o supervisor certos aparecem quando a venda entra na planilha.
         {dados.orcamentosEm ? <> Capturado em {dt(dados.orcamentosEm, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</> : null}
       </div>
       <section className="kpis k5">
         {ETAPAS.map((e) => {
           const cs = base.filter((o) => etapaDe(o) === e.id);
-          const v = cs.reduce((a, o) => a + (o.total ?? 0), 0);
-          return (
+                    return (
             <button key={e.id} className="kpi" aria-pressed={etapas.includes(e.id)} onClick={() => set("etapa", toggle(etapas, e.id))}>
               <span className="kl"><i className={`dot tag e-${e.id}`} />{e.rotulo}</span>
               <strong>{cs.length}</strong>
-              <span className="ks">{e.id === "perdido" ? `${brl(v)}/mês` : `previsão ${brl(v / 2)}`}</span>
+              <span className="ks">{cs.length === 1 ? "venda" : "vendas"}</span>
             </button>
           );
         })}
@@ -321,7 +321,7 @@ function Andamento({ dados, q, set, clear }: UrlProps) {
       ) : (
         <div className="tabela and" role="table">
           <div className="tr th" role="row">
-            <span>Cliente</span><span>Orçamento</span><span>Praça</span><span className="num">Mensalidade</span><span className="num">Previsão (50%)</span><span>Etapa</span>
+            <span>Cliente</span><span>Orçamento</span><span>Praça</span><span className="num">Mensalidade</span><span>Etapa</span>
           </div>
           {lista.map((o, i) => (
             <div className="tr" role="row" key={(o.nu ?? o.cliente ?? "") + i}>
@@ -329,7 +329,6 @@ function Andamento({ dados, q, set, clear }: UrlProps) {
               <span className="pr"><b>{o.nu ? `Nº ${o.nu}` : "—"}</b><small>{dt(o.data, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></span>
               <span className="ve"><b>{o.praca ?? "—"}</b><small>{nomePraca(o.praca) ?? (o.codVendedor ? `cód. ${o.codVendedor}` : "sem código")}</small></span>
               <span className="num">{o.total != null ? brl(o.total) : "—"}</span>
-              <span className="num val">{o.total != null && etapaDe(o) !== "perdido" ? brl(o.total / 2) : "—"}</span>
               <span><em className={`tag e-${etapaDe(o)}`}>{o.statusDesc ?? "Sem status"}</em></span>
             </div>
           ))}

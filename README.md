@@ -32,11 +32,10 @@ Filtros ficam no endereço (`?praca=5A67&status=programado`), dá para mandar o 
 
 | Nome | Valor |
 |---|---|
-| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | e-mail da service account (pode ser a mesma do amels.app) |
-| `GOOGLE_PRIVATE_KEY` | chave privada da service account |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | JSON da service account (o mesmo do painel-vendas: `painel-vendas@painel-amels.iam.gserviceaccount.com`) |
 | `ELEVA_SHEET_ID` | opcional; padrão `119wI_BxLgAgkLtjTag9NCs2CAPh2nYiRyNKHWnety80` |
 
-A planilha precisa estar compartilhada (leitura) com o e-mail da service account.
+A planilha já está compartilhada (leitura) com essa service account.
 
 ## Rodar
 

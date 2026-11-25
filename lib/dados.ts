@@ -9,8 +9,16 @@ const SHEET_ID = process.env.ELEVA_SHEET_ID ?? "119wI_BxLgAgkLtjTag9NCs2CAPh2nYi
 const DIR = path.join(process.cwd(), "data");
 
 async function lerPlanilha(): Promise<Record<string, Linha[]> | null> {
-  const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-  const key = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  // Mesmo formato do painel-vendas: o JSON inteiro da service account numa variável.
+  let email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+  let key = process.env.GOOGLE_PRIVATE_KEY;
+  const saJson = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
+  if (saJson) {
+    const sa = JSON.parse(saJson) as { client_email: string; private_key: string };
+    email = sa.client_email;
+    key = sa.private_key;
+  }
+  key = key?.replace(/\\n/g, "\n");
   if (!email || !key) return null;
   const jwt = new JWT({ email, key, scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"] });
   const { token } = await jwt.getAccessToken();

@@ -7,6 +7,7 @@ Painel simples do Projeto ELEVA: o que já foi pago, o que está programado e o 
 - **Pagamentos** — lê a planilha *Parcela Vendedor - PROJETO ELEVA* (abas `COD 5A67`, `5A68`, `5A69`, `5A6A`, `5A71`).
   - Cada contrato = linhas com a mesma OBRIGAÇÃO (col. J). Cliente/código = col. Q / P.
   - Valor do vendedor = col. X (VL PAGO, 50% da 1ª parcela). Se X estiver vazia, mostra 50% do VL BASE como *estimado*.
+  - Col. S (REPIQUE/USUARIO ANT.): `N` = normal; `S <código>` = **repique**. Repique não gera receita, então fica fora da soma do VL BASE e da comissão estimada, e aparece com a etiqueta vermelha "repique". Valores já lançados na col. X não são alterados.
   - Col. V = `EMPRESA` → **Retido** (venda ainda sem vendedor reconhecido). Vazia → **Em análise**.
   - Col. W = data de pagamento: passou → **Pago**; futura → **Programado**.
 - **Em andamento** — vendas do *Histórico de orçamentos* (ai-plans-assistent) que ainda não entraram na planilha, com previsão de 50% da mensalidade. A praça vem do código do vendedor (o mesmo CD VENDEDOR da col. F de cada aba).

@@ -2,7 +2,7 @@
 //
 // - Cada aba "COD xxxx" é uma praça. As linhas são agrupadas pela OBRIGACAO (contrato).
 // - Vendedor recebe 50% da 1ª parcela: valor da coluna X (VL PAGO), lançado na 1ª linha
-//   do contrato. Se X estiver vazio, estimamos 50% da soma do VL BASE.
+//   do contrato. Se X estiver vazio, estimamos 50% da soma do VL BASE (sem os repiques).
 // - Coluna V (STATUS DE PGTO): "EMPRESA" = venda ainda não reconhecida → retido;
 //   vazio = em análise; demais = pago (data ≤ hoje) ou programado (data futura).
 
@@ -17,7 +17,9 @@ export const PRACAS: { codigo: string; nome: string }[] = [
 export type Linha = Record<string, string>;
 export type Status = "pago" | "programado" | "retido" | "analise";
 
-export interface Beneficiario { codigo: string; nome: string; vlBase: number | null }
+// repique: coluna S começa com "S" seguido do código do usuário anterior. Repique não gera receita
+// para a empresa, então não entra na soma da 1ª parcela nem na comissão do vendedor.
+export interface Beneficiario { codigo: string; nome: string; vlBase: number | null; repique: boolean; usuarioAnterior: string | null }
 export interface Contrato {
   id: string;
   praca: string;
@@ -82,6 +84,10 @@ const iso = (d?: string): string | null => {
 const titulo = (s?: string) =>
   (s ?? "").toLowerCase().replace(/(^|\s|-)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).trim();
 const r2 = (n: number) => Math.round(n * 100) / 100;
+const repique = (l: Linha) => {
+  const m = /^\s*S\b\s*(.*)$/i.exec(l["REPIQUE/USUARIO ANT."] ?? "");
+  return { repique: !!m, usuarioAnterior: m?.[1].trim() || null };
+};
 
 export function hojeSP(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
@@ -99,7 +105,7 @@ export function montarContratos(abas: Record<string, Linha[]>, hoje: string): Co
     }
     for (const [obr, linhas] of grupos) {
       const f = linhas[0];
-      const vlBase = r2(linhas.reduce((s, l) => s + (num(l["VL BASE"]) ?? 0), 0));
+      const vlBase = r2(linhas.filter((l) => !repique(l).repique).reduce((s, l) => s + (num(l["VL BASE"]) ?? 0), 0));
       const pago = linhas.map((l) => num(l["VL PAGO"])).find((v) => v != null && v > 0) ?? null;
       const statusRaw = linhas.map((l) => (l["STATUS DE PGTO"] ?? "").trim()).find(Boolean) ?? "";
       const dataPgto = linhas.map((l) => iso(l["DATA DE PGTO"])).find(Boolean) ?? null;
@@ -130,6 +136,7 @@ export function montarContratos(abas: Record<string, Linha[]>, hoje: string): Co
           codigo: (l["CD USUARIO"] ?? "").trim(),
           nome: titulo(l["NM USUARIO"]),
           vlBase: num(l["VL BASE"]),
+          ...repique(l),
         })),
       });
     }

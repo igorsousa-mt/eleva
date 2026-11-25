@@ -224,7 +224,7 @@ function Pagamentos({ dados, q, set, clear, master }: UrlProps) {
                     <Fragment key={c.id}>
                       <button className="tr" role="row" aria-expanded={open} onClick={() => setAberto(open ? null : c.id)}>
                         <span className="cli">
-                          <b>{c.empresa ?? t.nome}</b>
+                          <b>{c.empresa ?? t.nome}{!c.empresa && t.repique ? <Repique b={t} /> : null}</b>
                           <small>{c.empresa ? `${c.beneficiarios.length} vidas · ${t.codigo}` : `${t.codigo}${c.beneficiarios.length > 1 ? ` · +${c.beneficiarios.length - 1} ${c.beneficiarios.length === 2 ? "vida" : "vidas"}` : ""}`}</small>
                         </span>
                         <span className="pr"><b>{c.praca}</b><small>{c.filial}</small></span>
@@ -242,14 +242,22 @@ function Pagamentos({ dados, q, set, clear, master }: UrlProps) {
                             <div><dt>Data de pagamento</dt><dd>{dt(c.dataPgto)}</dd></div>
                             {master ? <div><dt>Status na planilha</dt><dd>{c.statusRaw || "—"}</dd></div> : null}
                           </dl>
-                          <table>
-                            <thead><tr><th>Código</th><th>Beneficiário</th>{master ? <th className="num">VL base</th> : null}</tr></thead>
-                            <tbody>
-                              {c.beneficiarios.map((b) => (
-                                <tr key={b.codigo}><td className="mono">{b.codigo}</td><td>{b.nome}</td>{master ? <td className="num">{b.vlBase != null ? brl(b.vlBase) : "—"}</td> : null}</tr>
-                              ))}
-                            </tbody>
-                          </table>
+                          {c.beneficiarios.length > (c.empresa ? 0 : 1) ? (
+                            <table>
+                              <thead><tr><th>Código</th><th>{c.empresa ? "Beneficiários" : "Outros beneficiários"}</th>{master ? <th className="num">VL base</th> : null}</tr></thead>
+                              <tbody>
+                                {c.beneficiarios.slice(c.empresa ? 0 : 1).map((b) => (
+                                  <tr key={b.codigo}>
+                                    <td className="mono">{b.codigo}</td>
+                                    <td>{b.nome}{b.repique ? <Repique b={b} /> : null}</td>
+                                    {master ? <td className={`num${b.repique ? " riscado" : ""}`}>{b.vlBase != null ? brl(b.vlBase) : "—"}</td> : null}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          ) : (
+                            <p className="so-titular">Só o titular neste contrato.</p>
+                          )}
                         </div>
                       ) : null}
                     </Fragment>
@@ -360,4 +368,12 @@ function unicos(orcs: Orcamento[]): Orcamento[] {
     if (!a || PESO[etapaDe(o)] > PESO[etapaDe(a)] || (PESO[etapaDe(o)] === PESO[etapaDe(a)] && o.data > a.data)) m.set(k, o);
   }
   return [...m.values()];
+}
+
+function Repique({ b }: { b: { usuarioAnterior: string | null } }) {
+  return (
+    <em className="repique" title={`Repique: não gera comissão${b.usuarioAnterior ? ` · usuário anterior ${b.usuarioAnterior}` : ""}`}>
+      repique
+    </em>
+  );
 }

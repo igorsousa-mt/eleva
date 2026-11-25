@@ -94,7 +94,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px 28px 60px; }
 
 .tabela { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .tr {
-  display: grid; grid-template-columns: minmax(0,2.1fr) minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr); gap: 12px; align-items: center;
+  display: grid; grid-template-columns: minmax(0,2.1fr) minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,0.9fr) minmax(0,1fr); gap: 12px; align-items: center;
   padding: 11px 16px; border-top: 1px solid var(--line); width: 100%; font-size: 14px;
 }
 .tabela > .tr:first-child { border-top: 0; }
@@ -144,7 +144,7 @@ button.tr[aria-expanded="true"] { background: #f5f8f7; }
   .tr > .pr, .tr > .num:not(.val) { display: none; }
   .tr > .val { grid-column: 2; grid-row: 1; }
   .tr > :last-child { grid-column: 2; grid-row: 2; text-align: right; }
-  .tr > .pg b { display: inline; font-weight: 500; color: var(--ink-2); font-size: 12px; } .tr > .pg small { display: inline; margin-left: 4px; }
+  .tr > .pg { font-size: 12px; color: var(--ink-2); }
   .and .tr > .num:not(.val) { display: block; grid-column: 2; grid-row: 1; }
   .det { grid-template-columns: 1fr; }
 }
@@ -186,7 +186,9 @@ button.tr[aria-expanded="true"] { background: #f5f8f7; }
   .tr.acc > * { display: block !important; grid-column: 1 !important; grid-row: auto !important; text-align: left !important; }
 }
 .brand svg { flex: none; filter: drop-shadow(0 1px 1px rgba(233,83,29,.15)); }
-.tabela.sem-base .tr { grid-template-columns: minmax(0,2.3fr) minmax(0,1.1fr) minmax(0,2fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1fr); }
+.tabela.sem-base .tr { grid-template-columns: minmax(0,2.3fr) minmax(0,1.1fr) minmax(0,2fr) minmax(0,1.1fr) minmax(0,0.9fr) minmax(0,1fr); }
 .acessos .senhaform button { background: var(--card); color: var(--brand); border: 1px solid var(--line); }
 
 .kpis.k2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+.pg { font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -207,7 +207,7 @@ function Pagamentos({ dados, q, set, clear, master }: UrlProps) {
               </div>
               <div className={`tabela${master ? "" : " sem-base"}`} role="table">
                 <div className="tr th" role="row">
-                  <span>Cliente</span><span>Praça</span><span>Vendedor</span><span>Pagamento</span>{master ? <span className="num">1ª parcela</span> : null}<span className="num">{master ? "Vendedor (50%)" : "Comissão"}</span><span>Status</span>
+                  <span>Cliente</span><span>Praça</span><span>Vendedor</span>{master ? <span className="num">1ª parcela</span> : null}<span className="num">{master ? "Vendedor (50%)" : "Comissão"}</span><span>Pagamento</span><span>Status</span>
                 </div>
                 {itens.map((c) => {
                   const t = c.beneficiarios[0]; // titular = 1ª linha do contrato
@@ -221,9 +221,9 @@ function Pagamentos({ dados, q, set, clear, master }: UrlProps) {
                         </span>
                         <span className="pr"><b>{c.praca}</b><small>{c.filial}</small></span>
                         <span className="ve"><b>{c.vendedor}</b><small>{c.supervisor ?? "sem supervisor"}</small></span>
-                        <span className="pg"><b>{c.dataPgto ? dt(c.dataPgto) : "—"}</b><small>{c.status === "pago" ? "pago em" : c.status === "programado" ? "programado" : c.status === "retido" ? "retido" : "a definir"}</small></span>
                         {master && c.vlBase != null ? <span className="num">{brl(c.vlBase)}</span> : null}
                         <span className="num val">{brl(c.valor)}{c.valorEstimado ? <small title="Valor ainda não lançado na planilha">estimado</small> : null}</span>
+                        <span className="pg">{c.dataPgto ? dt(c.dataPgto) : "—"}</span>
                         <span><em className={`tag t-${c.status}`}>{STATUS[c.status].rotulo}</em></span>
                       </button>
                       {open ? (

@@ -9,6 +9,14 @@ import LogoAmels from "./logo";
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const dt = (iso: string | null, opts: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }) =>
   iso ? new Date(iso.length === 10 ? iso + "T12:00:00" : iso).toLocaleDateString("pt-BR", opts) : "—";
+// "12:46" se for hoje; "24/11 18:30" se for de outro dia.
+const atualizado = (iso: string, hoje: string) => {
+  const d = new Date(iso);
+  const tz = { timeZone: "America/Sao_Paulo" } as const;
+  const hora = d.toLocaleTimeString("pt-BR", { ...tz, hour: "2-digit", minute: "2-digit" });
+  const dia = d.toLocaleDateString("en-CA", tz);
+  return dia === hoje ? hora : `${d.toLocaleDateString("pt-BR", { ...tz, day: "2-digit", month: "2-digit" })} ${hora}`;
+};
 const diaSemana = (iso: string) =>
   new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
 
@@ -79,7 +87,7 @@ export default function Painel({ dados, sessao }: { dados: Dados; sessao: { nome
         </nav>
         <div className="sync" title={dados.fonte === "planilha" ? "Lido direto da planilha" : "Cópia da planilha (sem acesso ao vivo configurado)"}>
           <i className={dados.fonte === "planilha" ? "on" : "off"} />
-          Planilha · {dt(dados.atualizadoEm, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+          Atualizado {atualizado(dados.atualizadoEm, dados.hoje)}
         </div>
         <div className="user">
           <span>{sessao.nome}</span>

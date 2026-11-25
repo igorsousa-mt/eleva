@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import type { Contrato, Dados, Orcamento, Status } from "@/lib/eleva";
 import { PRACAS } from "@/lib/eleva";
+import { sair } from "./acoes";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const dt = (iso: string | null, opts: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }) =>
@@ -54,9 +55,10 @@ function toggle(arr: string[], v: string) {
   return arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
 }
 
-export default function Painel({ dados }: { dados: Dados }) {
+export default function Painel({ dados, sessao }: { dados: Dados; sessao: { nome: string; perfil: string } }) {
+  const master = sessao.perfil === "MASTER";
   const { q, set, clear } = useUrlState();
-  const aba = q.get("aba") === "andamento" ? "andamento" : "pagamentos";
+  const aba = master && q.get("aba") === "andamento" ? "andamento" : "pagamentos";
 
   return (
     <div className="shell">
@@ -72,13 +74,18 @@ export default function Painel({ dados }: { dados: Dados }) {
         </div>
         <nav className="tabs" role="tablist">
           <button role="tab" aria-selected={aba === "pagamentos"} onClick={() => clear()}>Pagamentos</button>
-          <button role="tab" aria-selected={aba === "andamento"} onClick={() => clear([], { aba: "andamento" })}>
+          {master ? <button role="tab" aria-selected={aba === "andamento"} onClick={() => clear([], { aba: "andamento" })}>
             Em andamento <span className="pill">{unicos(dados.orcamentos).filter((o) => ["pagamento", "confirmacao", "aprovado"].includes(etapaDe(o)) && !o.naPlanilha).length}</span>
-          </button>
+          </button> : null}
         </nav>
         <div className="sync" title={dados.fonte === "planilha" ? "Lido direto da planilha" : "Cópia da planilha (sem acesso ao vivo configurado)"}>
           <i className={dados.fonte === "planilha" ? "on" : "off"} />
           Planilha · {dt(dados.atualizadoEm, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+        </div>
+        <div className="user">
+          <span>{sessao.nome}</span>
+          {master ? <a href="/acessos">Acessos</a> : null}
+          <form action={sair}><button>Sair</button></form>
         </div>
       </header>
       <main>{aba === "pagamentos" ? <Pagamentos dados={dados} q={q} set={set} clear={clear} /> : <Andamento dados={dados} q={q} set={set} clear={clear} />}</main>
@@ -170,10 +177,10 @@ function Pagamentos({ dados, q, set, clear }: UrlProps) {
 
       <section className="filtros">
         <input type="search" placeholder="Buscar cliente, código, vendedor ou contrato…" value={busca} onChange={(e) => set("q", e.target.value || null)} />
-        <select value={sup} onChange={(e) => { set("sup", e.target.value || null); }} aria-label="Supervisor">
+        {supervisores.length > 1 ? <select value={sup} onChange={(e) => { set("sup", e.target.value || null); }} aria-label="Supervisor">
           <option value="">Todos os supervisores</option>
           {supervisores.map((s) => <option key={s} value={s}>{s === "—" ? "Sem supervisor" : s}</option>)}
-        </select>
+        </select> : null}
         <select value={vend} onChange={(e) => set("vend", e.target.value || null)} aria-label="Vendedor">
           <option value="">Todos os vendedores</option>
           {vendedores.map((s) => <option key={s}>{s}</option>)}

@@ -148,3 +148,37 @@ button.tr[aria-expanded="true"] { background: #f5f8f7; }
 }
 .dot.e-pagamento { background: var(--prog); } .dot.e-confirmacao { background: #c9a227; }
 .dot.e-aprovado { background: var(--pago); } .dot.e-aberto { background: var(--ana); } .dot.e-perdido { background: #c44; }
+
+.user { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-2); }
+.user a, .user button { color: var(--brand); font-weight: 600; text-decoration: none; font-size: 13px; }
+.sync { margin-left: auto; }
+
+.auth { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: linear-gradient(160deg, var(--brand-2), var(--bg) 60%); }
+.authbox { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 10px 30px rgba(15,92,74,.08); }
+.authbox .brand { margin-bottom: 6px; }
+.authbox h1 { margin: 0; font-size: 20px; }
+.authbox .sub, .acessos .sub { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.authbox label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.authbox input, .senhaform input { border: 1px solid var(--line); border-radius: 9px; padding: 11px 12px; font-size: 16px; font-weight: 400; color: var(--ink); }
+.authbox input:focus, .senhaform input:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: transparent; }
+.primario { background: var(--brand); color: #fff; border-radius: 9px; padding: 12px; font-weight: 600; text-align: center; margin-top: 4px; }
+.primario:disabled { opacity: .6; }
+.erro { color: #b42318; font-size: 13px; margin: 0; }
+.ok { color: var(--pago); }
+
+.acessos { max-width: 1000px; }
+.acessos h1 { margin: 8px 0 6px; font-size: 22px; }
+.acessos .sub { margin-bottom: 18px; }
+.voltar { font-size: 13px; color: var(--brand); text-decoration: none; font-weight: 600; }
+.tr.acc { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.8fr); }
+.inline { display: inline; margin-left: 8px; }
+.link { color: var(--brand); font-size: 12px; font-weight: 600; }
+.senhaform { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.senhaform input { flex: 1 1 140px; padding: 7px 10px; font-size: 14px; }
+.senhaform button { background: var(--brand); color: #fff; border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; }
+.senhaform small { flex-basis: 100%; font-size: 12px; }
+@media (max-width: 860px) {
+  .user { order: 2; }
+  .tr.acc { grid-template-columns: 1fr; }
+  .tr.acc > * { display: block !important; grid-column: 1 !important; grid-row: auto !important; text-align: left !important; }
+}

@@ -33,6 +33,8 @@ Filtros ficam no endereço (`?praca=5A67&status=programado`), dá para mandar o 
 | Nome | Valor |
 |---|---|
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | JSON da service account (o mesmo do painel-vendas: `painel-vendas@painel-amels.iam.gserviceaccount.com`) |
+| `MASTER_LOGIN` | mesmo login master do amels.app |
+| `MASTER_PASSWORD` | mesma senha master do amels.app |
 | `ELEVA_SHEET_ID` | opcional; padrão `119wI_BxLgAgkLtjTag9NCs2CAPh2nYiRyNKHWnety80` |
 
 A planilha já está compartilhada (leitura) com essa service account.
@@ -43,3 +45,12 @@ A planilha já está compartilhada (leitura) com essa service account.
 npm install
 npm run dev
 ```
+
+## Login
+
+- **Master** (`MASTER_LOGIN`/`MASTER_PASSWORD`): vê tudo, a aba *Em andamento* e a tela **Acessos**.
+- **Supervisoras**: ficam na aba **ELEVA Usuarios** da planilha *Acessos Painel* (senha em bcrypt). Cada uma vê só os contratos em que a coluna E (SUPERVISOR) tem o seu nome — o filtro é feito no servidor.
+  - Logins: `patricia.caula`, `patricia.maia`, `antonia`.
+  - O master define uma senha provisória em **Acessos**; no primeiro login ela cria a própria senha.
+  - Para incluir outra supervisora, adicione uma linha na aba (Login, Nome, SUPERVISOR, nome como na coluna E, vazio, SIM, SIM).
+- Sessão em JWT (cookie httpOnly, 7 dias). O segredo é derivado da senha master + chave da service account.

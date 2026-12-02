@@ -286,7 +286,8 @@ function Andamento({ dados, q, set, clear }: UrlProps) {
     (o) => (incluirPlanilha || !o.naPlanilha) && (!pracas.length || (o.praca && pracas.includes(o.praca))),
   );
   const lista = base
-    .filter((o) => (etapas.length ? etapas.includes(etapaDe(o)) : etapaDe(o) !== "perdido"))
+    // Sem etapa marcada: a lista esconde canceladas/recusadas, mas a busca procura em todas.
+    .filter((o) => (etapas.length ? etapas.includes(etapaDe(o)) : busca ? true : etapaDe(o) !== "perdido"))
     .filter((o) => !busca || [o.cliente, o.nu, o.cidade, o.uf].join(" ").toUpperCase().includes(busca.toUpperCase()))
     .sort((a, b) => b.data.localeCompare(a.data));
   const nomePraca = (c: string | null) => PRACAS.find((p) => p.codigo === c)?.nome;

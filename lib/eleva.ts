@@ -78,8 +78,8 @@ const num = (s?: string): number | null => {
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
 };
 const iso = (d?: string): string | null => {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec((d ?? "").trim());
-  return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec((d ?? "").trim());
+  return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : null;
 };
 const titulo = (s?: string) =>
   (s ?? "").toLowerCase().replace(/(^|\s|-)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).trim();

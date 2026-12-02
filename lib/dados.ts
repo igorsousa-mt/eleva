@@ -11,15 +11,22 @@ const DIR = path.join(process.cwd(), "data");
 // Códigos de vendedor do site que ainda não aparecem em nenhuma aba (ex.: 5A69 vazia).
 const VENDEDOR_PRACA_FIXO: Record<string, string> = { "3501663": "5A69" };
 
-async function lerPlanilha(): Promise<Record<string, Linha[]> | null> {
-  const r = await sheetsGet(SHEET_ID, PRACAS.map((p) => `'COD ${p.codigo}'!A1:X3000`));
+// Leitura sempre direto da planilha (sem o cache de dados do Next, que podia servir uma
+// versão de dias atrás). Só um cache curto em memória para não reler a cada clique.
+const TTL_MS = 60_000;
+let ultima: { em: number; abas: Record<string, Linha[]> } | null = null;
+
+async function lerPlanilha(): Promise<{ em: number; abas: Record<string, Linha[]> } | null> {
+  if (ultima && Date.now() - ultima.em < TTL_MS) return ultima;
+  const r = await sheetsGet(SHEET_ID, PRACAS.map((p) => `'COD ${p.codigo}'!A1:X3000`), 0);
   if (!r) return null;
   const abas: Record<string, Linha[]> = {};
   r.forEach((valores, i) => {
     const [cab = [], ...linhas] = valores;
     abas[PRACAS[i].codigo] = linhas.map((l) => Object.fromEntries(cab.map((h, j) => [h.trim(), l[j] ?? ""])));
   });
-  return abas;
+  ultima = { em: Date.now(), abas };
+  return ultima;
 }
 
 async function lerJson<T>(nome: string): Promise<T | null> {
@@ -36,7 +43,11 @@ export async function carregarDados(): Promise<Dados> {
   let fonte: Dados["fonte"] = "planilha";
   let atualizadoEm = new Date().toISOString();
   try {
-    abas = await lerPlanilha();
+    const lida = await lerPlanilha();
+    if (lida) {
+      abas = lida.abas;
+      atualizadoEm = new Date(lida.em).toISOString(); // hora real da leitura
+    }
   } catch (e) {
     console.error("Falha ao ler a planilha, usando snapshot:", e);
   }

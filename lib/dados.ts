@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { sheetsGet } from "./google";
+import { sheetsGet, sheetsTitulos } from "./google";
 import { PRACAS, hojeSP, mapaVendedorPraca, montarContratos, montarOrcamentos, type Dados, type Linha } from "./eleva";
 
 // Planilha "Parcela Vendedor - PROJETO ELEVA"
@@ -16,15 +16,33 @@ const VENDEDOR_PRACA_FIXO: Record<string, string> = { "3501663": "5A69" };
 const TTL_MS = 60_000;
 let ultima: { em: number; abas: Record<string, Linha[]> } | null = null;
 
+// Formato atual: abas INDIVIDUAL e PIM, com a praça na coluna C (COD).
+// Formato antigo (ainda aceito): uma aba "COD xxxx" por praça.
+const ABAS_NOVAS = ["INDIVIDUAL", "PIM"];
+
+const paraObjetos = (valores: string[][]): Linha[] => {
+  const [cab = [], ...linhas] = valores;
+  return linhas.map((l) => Object.fromEntries(cab.map((h, j) => [h.trim(), l[j] ?? ""])));
+};
+
 async function lerPlanilha(): Promise<{ em: number; abas: Record<string, Linha[]> } | null> {
   if (ultima && Date.now() - ultima.em < TTL_MS) return ultima;
-  const r = await sheetsGet(SHEET_ID, PRACAS.map((p) => `'COD ${p.codigo}'!A1:X3000`), 0);
-  if (!r) return null;
-  const abas: Record<string, Linha[]> = {};
-  r.forEach((valores, i) => {
-    const [cab = [], ...linhas] = valores;
-    abas[PRACAS[i].codigo] = linhas.map((l) => Object.fromEntries(cab.map((h, j) => [h.trim(), l[j] ?? ""])));
-  });
+  const titulos = await sheetsTitulos(SHEET_ID);
+  if (!titulos) return null;
+  const abas: Record<string, Linha[]> = Object.fromEntries(PRACAS.map((p) => [p.codigo, []]));
+  const novas = ABAS_NOVAS.filter((t) => titulos.includes(t));
+  if (novas.length) {
+    const r = await sheetsGet(SHEET_ID, novas.map((t) => `'${t}'!A1:X5000`), 0);
+    for (const valores of r ?? [])
+      for (const l of paraObjetos(valores)) {
+        const cod = (l["COD"] ?? "").trim().toUpperCase();
+        if (abas[cod]) abas[cod].push(l);
+        else if (cod) console.warn(`Linha com COD desconhecido: ${cod}`);
+      }
+  } else {
+    const r = await sheetsGet(SHEET_ID, PRACAS.map((p) => `'COD ${p.codigo}'!A1:X3000`), 0);
+    r?.forEach((valores, i) => (abas[PRACAS[i].codigo] = paraObjetos(valores)));
+  }
   ultima = { em: Date.now(), abas };
   return ultima;
 }

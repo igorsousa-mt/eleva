@@ -30,6 +30,17 @@ export async function sheetsGet(id: string, ranges: string[], revalidate = 300) 
   return ((await res.json()) as { valueRanges: { values?: string[][] }[] }).valueRanges.map((v) => v.values ?? []);
 }
 
+export async function sheetsTitulos(id: string): Promise<string[] | null> {
+  const token = await tokenGoogle();
+  if (!token) return null;
+  const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${id}?fields=sheets.properties.title`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Sheets API ${res.status}`);
+  return ((await res.json()) as { sheets: { properties: { title: string } }[] }).sheets.map((s) => s.properties.title);
+}
+
 export async function sheetsUpdate(id: string, range: string, values: string[][]) {
   const token = await tokenGoogle();
   if (!token) throw new Error("Sem credencial do Google");

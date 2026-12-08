@@ -1,5 +1,6 @@
 // Regras do Projeto ELEVA — transforma as linhas da planilha em contratos/pagamentos.
 //
+// - Só entram linhas da 1ª parcela (coluna R = 1); as demais parcelas não são pagas pelo projeto.
 // - Cada aba "COD xxxx" é uma praça. As linhas são agrupadas pela OBRIGACAO (contrato).
 // - Vendedor recebe 50% da 1ª parcela: valor da coluna X (VL PAGO), lançado na 1ª linha
 //   do contrato. Se X estiver vazio, estimamos 50% da soma do VL BASE (sem os repiques).
@@ -100,6 +101,9 @@ export function montarContratos(abas: Record<string, Linha[]>, hoje: string): Co
     for (const l of abas[codigo] ?? []) {
       const obr = (l["OBRIGACAO"] ?? "").trim();
       if (!obr || !(l["NM USUARIO"] ?? "").trim()) continue;
+      // O projeto paga só a 1ª parcela: linhas de outras parcelas (col. R) ficam fora do painel.
+      const parcela = (l["PARCELA"] ?? "").trim();
+      if (parcela && parcela !== "1") continue;
       if (!grupos.has(obr)) grupos.set(obr, []);
       grupos.get(obr)!.push(l);
     }

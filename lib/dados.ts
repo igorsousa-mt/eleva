@@ -9,7 +9,10 @@ const SHEET_ID = process.env.ELEVA_SHEET_ID ?? "119wI_BxLgAgkLtjTag9NCs2CAPh2nYi
 const DIR = path.join(process.cwd(), "data");
 
 // Códigos de vendedor do site que ainda não aparecem em nenhuma aba (ex.: 5A69 vazia).
-const VENDEDOR_PRACA_FIXO: Record<string, string> = { "3501663": "5A69" };
+const VENDEDOR_PRACA_FIXO: Record<string, string> = {
+  "3501663": "5A69", // Minas Gerais
+  "3842770": "5A67", // Glauber José da Silva — Fortaleza
+};
 
 // Leitura sempre direto da planilha (sem o cache de dados do Next, que podia servir uma
 // versão de dias atrás). Só um cache curto em memória para não reler a cada clique.

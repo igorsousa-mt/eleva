@@ -5,7 +5,8 @@
 // - Vendedor recebe 50% da 1ª parcela: valor da coluna X (VL PAGO), lançado na 1ª linha
 //   do contrato. Se X estiver vazio, estimamos 50% da soma do VL BASE (sem os repiques).
 // - Coluna V (STATUS DE PGTO): "EMPRESA" = venda ainda não reconhecida → retido;
-//   vazio = em análise; demais = pago (data ≤ hoje) ou programado (data futura).
+//   vazio = em análise; demais = pago ou programado. Um pagamento com data de hoje só
+//   conta como pago a partir das 14h (horário de Brasília); antes disso é programado.
 
 export const PRACAS: { codigo: string; nome: string }[] = [
   { codigo: "5A67", nome: "Fortaleza" },
@@ -64,6 +65,7 @@ export const STATUS_HAPVIDA: Record<number, string> = {
 
 export interface Dados {
   hoje: string;
+  pagoAte: string; // última data de pagamento já considerada paga
   fonte: "planilha" | "snapshot";
   atualizadoEm: string;
   orcamentosEm: string | null;
@@ -90,11 +92,21 @@ const repique = (l: Linha) => {
   return { repique: !!m, usuarioAnterior: m?.[1].trim() || null };
 };
 
+export const HORA_PAGAMENTO = 14;
+
+// Última data de pagamento que já conta como paga: hoje a partir das 14h; antes, ontem.
+export function pagoAteSP(agora = new Date()): string {
+  const tz = "America/Sao_Paulo";
+  const hora = Number(new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" }).format(agora));
+  const dia = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(d);
+  return hora >= HORA_PAGAMENTO ? dia(agora) : dia(new Date(agora.getTime() - 24 * 3600 * 1000));
+}
+
 export function hojeSP(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 }
 
-export function montarContratos(abas: Record<string, Linha[]>, hoje: string): Contrato[] {
+export function montarContratos(abas: Record<string, Linha[]>, pagoAte: string): Contrato[] {
   const out: Contrato[] = [];
   for (const { codigo, nome } of PRACAS) {
     const grupos = new Map<string, Linha[]>();
@@ -117,7 +129,7 @@ export function montarContratos(abas: Record<string, Linha[]>, hoje: string): Co
       let status: Status;
       if (su === "EMPRESA") status = "retido";
       else if (!su) status = "analise";
-      else if (dataPgto && dataPgto <= hoje) status = "pago";
+      else if (dataPgto && dataPgto <= pagoAte) status = "pago";
       else status = "programado";
       const emp = (f["EMPRESA"] ?? "").replace(/\s/g, "").toUpperCase();
       out.push({

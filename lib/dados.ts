@@ -2,7 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { sheetsGet, sheetsTitulos } from "./google";
-import { PRACAS, hojeSP, mapaVendedorPraca, montarContratos, montarOrcamentos, type Dados, type Linha } from "./eleva";
+import { PRACAS, hojeSP, pagoAteSP, mapaVendedorPraca, montarContratos, montarOrcamentos, type Dados, type Linha } from "./eleva";
 
 // Planilha "Parcela Vendedor - PROJETO ELEVA"
 const SHEET_ID = process.env.ELEVA_SHEET_ID ?? "119wI_BxLgAgkLtjTag9NCs2CAPh2nYiRyNKHWnety80";
@@ -60,6 +60,7 @@ async function lerJson<T>(nome: string): Promise<T | null> {
 
 export async function carregarDados(): Promise<Dados> {
   const hoje = hojeSP();
+  const pagoAte = pagoAteSP();
   let abas: Record<string, Linha[]> | null = null;
   let fonte: Dados["fonte"] = "planilha";
   let atualizadoEm = new Date().toISOString();
@@ -78,11 +79,12 @@ export async function carregarDados(): Promise<Dados> {
     atualizadoEm = snap?.capturadoEm ?? atualizadoEm;
     fonte = "snapshot";
   }
-  const contratos = montarContratos(abas, hoje);
+  const contratos = montarContratos(abas, pagoAte);
   const orc = await lerJson<{ capturadoEm: string; totalNoSite: number; cols: string[]; rows: unknown[][] }>("orcamentos.json");
   const orcamentos = orc ? montarOrcamentos(orc.cols, orc.rows, contratos, { ...VENDEDOR_PRACA_FIXO, ...mapaVendedorPraca(abas) }) : [];
   return {
     hoje,
+    pagoAte,
     fonte,
     atualizadoEm,
     orcamentosEm: orc?.capturadoEm ?? null,

@@ -144,10 +144,10 @@ function Pagamentos({ dados, q, set, clear, master }: UrlProps) {
       m.get(k)!.push(c);
     }
     const datas = [...m.keys()].filter((k) => /^\d{4}/.test(k)).sort((a, b) => b.localeCompare(a));
-    const futuras = datas.filter((d) => d > dados.hoje).reverse();
-    const passadas = datas.filter((d) => d <= dados.hoje);
+    const futuras = datas.filter((d) => d > dados.pagoAte).reverse();
+    const passadas = datas.filter((d) => d <= dados.pagoAte);
     return [...futuras, ...(m.has("retido") ? ["retido"] : []), ...(m.has("analise") ? ["analise"] : []), ...passadas].map((k) => ({ k, itens: m.get(k)! }));
-  }, [lista, dados.hoje]);
+  }, [lista, dados.pagoAte]);
 
   const porPraca = PRACAS.map((p) => {
     const cs = dados.contratos.filter((c) => c.praca === p.codigo);
@@ -203,9 +203,9 @@ function Pagamentos({ dados, q, set, clear, master }: UrlProps) {
         grupos.map(({ k, itens }) => {
           const soma = itens.reduce((a, c) => a + c.valor, 0);
           const titulo = k === "retido" ? "Retidos — EMPRESA" : k === "analise" ? "Em análise — sem status" : diaSemana(k);
-          const sub = k === "retido" ? STATUS.retido.desc : k === "analise" ? STATUS.analise.desc : k > dados.hoje ? "Programado" : "Pago";
+          const sub = k === "retido" ? STATUS.retido.desc : k === "analise" ? STATUS.analise.desc : k > dados.pagoAte ? (k === dados.hoje ? "Programado · pago às 14h" : "Programado") : "Pago";
           return (
-            <section key={k} className={`grupo g-${k === "retido" || k === "analise" ? k : k > dados.hoje ? "programado" : "pago"}`}>
+            <section key={k} className={`grupo g-${k === "retido" || k === "analise" ? k : k > dados.pagoAte ? "programado" : "pago"}`}>
               <div className="gh">
                 <div>
                   <h2>{titulo}</h2>
